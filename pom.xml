@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.hackathon</groupId>
+    <artifactId>geomap-demo</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <name>GeoMap Demo - Demo Save</name>
+    <description>
+        Demo de hackathon: mapa real (OpenStreetMap via Leaflet/WebView) con
+        geocercas para Centro Historico y Surf City (El Salvador),
+        ubicacion en tiempo real y activacion de camara al entrar a una zona.
+    </description>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <main.class>com.hackathon.geomap.App</main.class>
+    </properties>
+
+    <dependencies>
+        <!-- JCEF (Java Chromium Embedded Framework), via el empaquetado de
+             Maven "jcefmaven": embebe un Chromium real (con WebGL/GPU real)
+             para poder correr MapLibre GL JS. Descarga los binarios nativos
+             de Chromium para la plataforma actual la primera vez que se
+             ejecuta la app (necesita conexion a internet ese primer run).
+             Su componente (browser.getUIComponent()) es un java.awt.Canvas
+             que se agrega directo a un JLayeredPane de Swing (ver MapView);
+             la app es Swing puro (JFrame), sin JavaFX -ver la nota en
+             MapView/CefRuntime sobre por que JCEF no se puede embeber de
+             forma confiable dentro de un SwingNode de JavaFX. -->
+        <dependency>
+            <groupId>me.friwi</groupId>
+            <artifactId>jcefmaven</artifactId>
+            <version>143.0.14</version>
+        </dependency>
+
+        <!-- Captura de camara web (boton "Activar Camara") -->
+        <dependency>
+            <groupId>com.github.sarxos</groupId>
+            <artifactId>webcam-capture</artifactId>
+            <version>0.3.12</version>
+        </dependency>
+
+        <!-- Parseo JSON liviano para el proveedor de ubicacion por IP -->
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>20240303</version>
+        </dependency>
+
+        <!-- Conexion a MySQL/MariaDB de XAMPP. -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <version>9.1.0</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <finalName>geomap-demo</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>17</release>
+                </configuration>
+            </plugin>
+
+            <!-- Permite correr con: mvn compile exec:java -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.2.0</version>
+                <configuration>
+                    <mainClass>${main.class}</mainClass>
+                </configuration>
+            </plugin>
+
+            <!-- Genera un jar ejecutable "fat jar" para exportar/compartir la demo -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.1</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>${main.class}</mainClass>
+                                </transformer>
+                            </transformers>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+              <groupId>org.openjfx</groupId>
+              <artifactId>javafx-maven-plugin</artifactId>
+              <version>0.0.8</version>
+              <configuration>
+                <mainClass>com.hackathon.geomap.App</mainClass>
+              </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
